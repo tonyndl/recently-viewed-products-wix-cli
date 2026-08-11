@@ -72,6 +72,10 @@ export default appInstances.onAppInstanceInstalled(async (event) => {
     }
 
     const supabase = getSupabase();
+    if (!supabase) {
+      console.warn("[app-installed] failed: Supabase not configured");
+      return;
+    }
 
     await supabase.from("app_installations").upsert(
       {

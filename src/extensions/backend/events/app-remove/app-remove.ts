@@ -11,6 +11,10 @@ export default appInstances.onAppInstanceRemoved(async (event) => {
     }
 
     const supabase = getSupabase();
+    if (!supabase) {
+      console.warn("[app-removed] failed: Supabase not configured");
+      return;
+    }
 
     await supabase
       .from("app_installations")

@@ -100,6 +100,9 @@ const run = async (url: URL): Promise<Response> => {
   const offset = Math.max(Number(url.searchParams.get("offset")) || 0, 0);
 
   const supabase = getSupabase();
+  if (!supabase) {
+    return customJson({ error: "Supabase not configured" }, { status: 500 });
+  }
   const { data, error } = await supabase
     .from("app_installations")
     .select("instance_id")

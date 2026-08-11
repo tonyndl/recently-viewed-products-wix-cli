@@ -55,7 +55,7 @@ const PricingTierCard: FC<Props> = ({
           <>
             <Text weight="bold">{displayPrice}</Text>
             <Text size="small" secondary>
-              /month
+              {isYearly ? "/month, billed yearly" : "/month"}
             </Text>
           </>
         ) : (

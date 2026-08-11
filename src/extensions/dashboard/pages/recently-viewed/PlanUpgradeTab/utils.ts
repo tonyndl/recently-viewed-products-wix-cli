@@ -7,59 +7,66 @@ import { FREE_FEATURES, PREMIUM_FEATURES } from "../upgradeUtils";
 export const buildPricingTiers = (
   planPricing: PlanPricing | null,
 ): PricingTier[] => {
-  if (!planPricing) return [];
-
-  const { plans, showPriceWithTax } = planPricing;
-
   const freeTier: PricingTier = { name: "Free", features: FREE_FEATURES };
 
-  if (!plans.length) {
-    // API returned no plans (not yet configured in Dev Center, or fetch failed).
-    // Show a static fallback premium card so the upgrade path is never broken.
-    const fallbackPremium: PricingTier = {
-      name: "Premium",
-      features: PREMIUM_FEATURES,
-      popular: true,
-      monthlyPrice: "2.0",
-      yearlyPrice: "2.99",
-      savingsPercent: 20,
-    };
-    return [freeTier, fallbackPremium];
+  // Static fallback used ONLY before publish (empty/loading API). Keep the
+  // numbers in sync with Dev Center → Pricing.
+  const fallbackPremium: PricingTier = {
+    name: "Premium",
+    features: PREMIUM_FEATURES,
+    popular: true,
+    monthlyPrice: "3",
+    yearlyPrice: "2.20",
+    savingsPercent: 27,
+  };
+
+  // null → still loading; empty → not published yet. Fall back either way.
+  if (!planPricing?.plans.length) return [freeTier, fallbackPremium];
+
+  const { plans, showPriceWithTax } = planPricing;
+  const priceKey = showPriceWithTax ? "totalPrice" : "priceBeforeTax";
+
+  // The App Plans API does NOT use cycleType "MONTHLY"/"YEARLY" — that enum is
+  // only ONE_TIME/RECURRING/UNKNOWN_UNIT. The month-vs-year distinction lives in
+  // cycleDuration.unit. Matching on cycleType left prices undefined ("See
+  // pricing →"). Note: yearly prices are already returned per-month.
+  const hasMonthly = (p: PlanPrice) =>
+    p.billingCycle?.cycleDuration?.unit === "MONTH";
+  const hasYearly = (p: PlanPrice) =>
+    p.billingCycle?.cycleDuration?.unit === "YEAR";
+
+  // Render a fixed [Free, Premium] shape — listAppPlansByAppId returns EVERY
+  // activated plan (ignoring "Show in App Market"), so a free-to-install "Basic"
+  // placeholder would otherwise render as its own stray card with a duplicate
+  // "Most Popular" badge. The paid plan is the one carrying a real recurring
+  // price; a placeholder with no priced entry is skipped.
+  const monthlyPlan = plans.find((p) => p.prices.some(hasMonthly)) ?? plans[0];
+  const monthlyEntry = monthlyPlan.prices.find(hasMonthly);
+  const yearlyPlan = plans.find((p) => p.prices.some(hasYearly));
+  const yearlyEntry = yearlyPlan?.prices.find(hasYearly);
+
+  const monthly = monthlyEntry?.[priceKey];
+  const yearly = yearlyEntry?.[priceKey];
+
+  let savingsPercent: number | undefined;
+  if (monthly && yearly) {
+    const m = parseFloat(monthly);
+    const y = parseFloat(yearly);
+    if (m > 0) savingsPercent = Math.round(((m - y) / m) * 100);
   }
 
-  const premiumTiers: PricingTier[] = plans.map((plan) => {
-    const monthlyPrice = plan.prices.find(
-      (p) => p.billingCycle.cycleType === "MONTHLY",
-    );
-    const yearlyPrice = plan.prices.find(
-      (p) => p.billingCycle.cycleType === "YEARLY",
-    );
-    const priceKey = showPriceWithTax ? "totalPrice" : "priceBeforeTax";
-    const monthly = monthlyPrice?.[priceKey];
-    const yearly = yearlyPrice?.[priceKey];
+  const premiumTier: PricingTier = {
+    name: "Premium",
+    planId: monthlyEntry ? monthlyPlan._id : undefined,
+    yearlyPlanId: yearlyEntry ? yearlyPlan?._id : undefined,
+    monthlyPrice: monthly, // RAW string; the card formats it
+    yearlyPrice: yearly,
+    savingsPercent,
+    // Curated list (not the raw Wix benefits) so the dashboard stays consistent.
+    // Mirror it in Dev Center → Pricing so the App Market page matches.
+    features: PREMIUM_FEATURES,
+    popular: true,
+  };
 
-    // Both monthly and yearly prices are monthly-equivalent amounts from the API.
-    let savingsPercent: number | undefined;
-    if (monthly && yearly) {
-      const m = parseFloat(monthly);
-      const y = parseFloat(yearly);
-      if (m > 0) savingsPercent = Math.round(((m - y) / m) * 100);
-    }
-
-    return {
-      name: plan.name,
-      planId: monthlyPrice ? plan._id : undefined,
-      yearlyPlanId: yearlyPrice ? plan._id : undefined,
-      monthlyPrice: monthly,
-      yearlyPrice: yearly,
-      savingsPercent,
-      // Always our curated list (not the raw Wix plan benefits) so the dashboard
-      // is consistent. Mirror this list in Dev Center → Pricing so the App Market
-      // upgrade page shows the same benefits.
-      features: PREMIUM_FEATURES,
-      popular: true,
-    };
-  });
-
-  return [freeTier, ...premiumTiers];
+  return [freeTier, premiumTier];
 };
