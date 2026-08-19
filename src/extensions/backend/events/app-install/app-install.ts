@@ -2,6 +2,7 @@ import { auth } from "@wix/essentials";
 import { appInstances, embeddedScripts } from "@wix/app-management";
 import { siteProperties } from "@wix/business-tools";
 import { getSupabase } from "../../../../backend/_shared/supabase-client";
+import { resolveEditorType } from "../../../../backend/_shared/resolve-editor-type";
 
 const elevatedGetAppInstance = auth.elevate(appInstances.getAppInstance);
 const elevatedGetSiteProps = auth.elevate(siteProperties.getSiteProperties);
@@ -71,6 +72,8 @@ export default appInstances.onAppInstanceInstalled(async (event) => {
       console.warn("[app-installed] getSiteProperties failed:", err);
     }
 
+    const editorType = await resolveEditorType(event, instance, site);
+
     const supabase = getSupabase();
     if (!supabase) {
       console.warn("[app-installed] failed: Supabase not configured");
@@ -81,6 +84,7 @@ export default appInstances.onAppInstanceInstalled(async (event) => {
       {
         instance_id: instanceId,
         app_name: (instance as any)?.appName ?? null,
+        editor_type: editorType,
         site_id: site?.siteId ?? siteId,
         owner_email: site?.ownerInfo?.email ?? null,
         business_name: businessName,
@@ -108,7 +112,7 @@ export default appInstances.onAppInstanceInstalled(async (event) => {
       { onConflict: "instance_id" },
     );
 
-    console.log("[app-installed] tracked:", instanceId);
+    console.log("[app-installed] tracked:", instanceId, { editorType });
   } catch (error) {
     console.error("[app-installed] failed:", error);
   }
