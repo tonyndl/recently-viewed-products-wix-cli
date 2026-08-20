@@ -38,10 +38,11 @@ export default extensions.customElement({
     {
       id: "5634ef5e-2594-45d4-8d1b-65eb0a6a2953",
       name: "Recently Viewed Products",
-      // Full-bleed landscape thumbnail (1200x800, 1.5:1 to match the App
-      // Widgets preset card) so it fills the card edge-to-edge with no
-      // light-blue card background showing. Served from /public via base URL.
-      thumbnailUrl: "{{BASE_URL}}/public/recently-viewed-thumbnail.png",
+      // MUST be an absolute, publicly-reachable HTTPS image URL: the Add Elements
+      // panel is rendered on wix.com, so a `{{BASE_URL}}/public/...` path resolves
+      // against Wix's domain and 404s → grey placeholder (see
+      // WIDGET-THUMBNAIL-IMGUR.md §4). Externally hosted PNG instead.
+      thumbnailUrl: "https://i.imgur.com/qZVS1yk.png",
     },
   ],
 });
