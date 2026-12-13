@@ -175,6 +175,7 @@ export const HowToUseTab: FC = () => (
               as="a"
               href={`mailto:${SUPPORT_EMAIL}`}
               prefixIcon={<Icons.Email />}
+              skin="dark"
               priority="secondary"
             >
               {SUPPORT_EMAIL}

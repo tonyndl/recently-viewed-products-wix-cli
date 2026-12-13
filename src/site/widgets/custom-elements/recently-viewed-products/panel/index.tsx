@@ -12,7 +12,9 @@ import {
   ToggleSwitch,
   WixDesignSystemProvider,
 } from "@wix/design-system";
-import "@wix/design-system/styles.global.css";
+// Wix's new Studio look (odeditor theme), same as the dashboard root. The
+// Editor injects its own theme into the panel iframe; this sets WDS tokens too.
+import "@wix/design-system/styles-odeditor.global.css";
 import * as Icons from "@wix/wix-ui-icons-common";
 import { widget, inputs, modals } from "@wix/editor";
 import { embeddedScripts } from "@wix/app-management";
@@ -21,6 +23,7 @@ import {
   REVIEW_URL,
   DASHBOARD_APP_SLUG,
   FREE_TRIAL_DAYS,
+  THEME,
 } from "../../../../../constants";
 import {
   PROP,
@@ -31,6 +34,8 @@ import {
   WIDGET_DEFAULT_WIDTH,
 } from "../constants";
 import type { WidgetProps } from "../types";
+import { SaleBanner } from "../../../../../shared/sale-banner";
+import type { AppSale } from "../../../../../shared/sale";
 import TabBar, { type TabItem } from "./ui/TabBar";
 import { LayoutSkeleton } from "./ui/LayoutSkeleton";
 import { LayoutPicker } from "./ui/LayoutPicker";
@@ -296,8 +301,8 @@ const LockedColorSwatch: FC<{
         alignItems: "center",
         justifyContent: "center",
         color: "#fff",
-        background: "linear-gradient(135deg, #B98BFF, #6B46FF)",
-        boxShadow: "0 2px 8px rgba(107, 70, 255, 0.4)",
+        background: THEME.premium,
+        boxShadow: "0 2px 8px rgba(47, 93, 255, 0.4)",
         cursor: "pointer",
       }}
     >
@@ -317,6 +322,10 @@ const Panel: FC = () => {
   const [freeTrialAvailable, setFreeTrialAvailable] = useState(false);
   const [helpUrl, setHelpUrl] = useState<string | undefined>();
   const [loading, setLoading] = useState(true);
+  const [sale, setSale] = useState<{
+    sale: AppSale | null;
+    currencySymbol: string;
+  } | null>(null);
 
   // Review prompt (per WIX_BASE_PROJECT/docs/RATE_POPUP_IMPLEMENTATION.md): track
   // how many distinct settings the user changes and, once they cross
@@ -516,6 +525,18 @@ const Panel: FC = () => {
     void init();
   }, []);
 
+  // Read the live Dev Center sale for the compact banner. Its own request, so a
+  // failure never blocks the plan/settings the rest of the panel needs.
+  useEffect(() => {
+    httpClient
+      .fetchWithAuth("/api/sale")
+      .then((r) => r.json())
+      .then((info: { sale: AppSale | null; currencySymbol: string }) =>
+        setSale(info),
+      )
+      .catch(() => undefined);
+  }, []);
+
   // Slider drag-release fix. The settings panel runs inside an iframe, so when a
   // user drags a Slider and releases the mouse button OUTSIDE the iframe, the
   // iframe's document never receives the `mouseup` and rc-slider (which Slider is
@@ -559,6 +580,17 @@ const Panel: FC = () => {
                 activeTab={activeTab}
                 onSelect={setActiveTab}
               />
+
+              {sale?.sale && !isPremium && upgradeUrl ? (
+                <div style={{ padding: "12px 18px 0" }}>
+                  <SaleBanner
+                    compact
+                    sale={sale.sale}
+                    currencySymbol={sale.currencySymbol}
+                    upgradeUrl={upgradeUrl}
+                  />
+                </div>
+              ) : null}
 
               {activeTab === "layout" && (
                 <div style={sectionStyle}>
@@ -822,9 +854,8 @@ const Panel: FC = () => {
                               alignItems: "center",
                               justifyContent: "center",
                               color: "#fff",
-                              background:
-                                "linear-gradient(135deg, #B98BFF, #6B46FF)",
-                              boxShadow: "0 2px 8px rgba(107, 70, 255, 0.4)",
+                              background: THEME.premium,
+                              boxShadow: "0 2px 8px rgba(47, 93, 255, 0.4)",
                               cursor: "pointer",
                             }}
                           >

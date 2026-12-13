@@ -2,6 +2,7 @@ import type { FC } from "react";
 import { Text } from "@wix/design-system";
 import * as Icons from "@wix/wix-ui-icons-common";
 import { LAYOUT_OPTIONS, FREE_LAYOUTS, type LayoutKind } from "../../constants";
+import { THEME } from "../../../../../../constants";
 import { LayoutThumb } from "./LayoutThumb";
 import {
   styles,
@@ -74,7 +75,7 @@ export const LayoutPicker: FC<Props> = ({
                 {locked && (
                   <Icons.PremiumFilled
                     size="12px"
-                    style={{ color: "#9D5CFF" }}
+                    style={{ color: THEME.premium }}
                   />
                 )}
                 <Text

@@ -1,9 +1,15 @@
 import type { CSSProperties } from "react";
+import { THEME, SURFACE_RADIUS } from "../../../../../../../constants";
 
-// The active (current) plan card gets the blue highlight border; others are gray.
+// The active (current) plan card gets the premium ring, so it matches the
+// premium buttons beside it; others get the plain warm border. Page-level card,
+// so the theme's 16px radius (Step 4/6).
 export const getCardStyle = (isActivePlan: boolean): CSSProperties => ({
-  border: isActivePlan ? "2px solid #116DFF" : "1px solid #E5E5E5",
-  borderRadius: "8px",
+  border: isActivePlan
+    ? `2px solid ${THEME.premium}`
+    : `1px solid ${THEME.border}`,
+  background: THEME.surface,
+  borderRadius: SURFACE_RADIUS,
   padding: "20px",
   display: "flex",
   flexDirection: "column",
@@ -34,7 +40,7 @@ export const styles = {
     gap: "8px",
   } as CSSProperties,
   circleCheck: {
-    color: "#116DFF",
+    color: THEME.wixBlue,
     fontSize: "14px",
     fontWeight: 700,
     flexShrink: 0,

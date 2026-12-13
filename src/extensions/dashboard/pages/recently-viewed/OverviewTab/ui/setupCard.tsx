@@ -28,7 +28,8 @@ export const SetupCard: FC<SetupCardProps> = ({ editorUrl }) => (
         ))}
         <Box align="left">
           <Button
-            skin="inverted"
+            skin="dark"
+            priority="secondary"
             prefixIcon={<Icons.Edit />}
             disabled={!editorUrl}
             onClick={() => editorUrl && window.open(editorUrl, "_blank")}

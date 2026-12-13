@@ -9,14 +9,18 @@ import {
   Tabs,
   WixDesignSystemProvider,
 } from "@wix/design-system";
-import "@wix/design-system/styles.global.css";
+// Wix's new Studio look (odeditor theme). See THEME in src/constants for what it
+// changes: indigo premium blue, warm greys, 16px cards, 8px buttons.
+import "@wix/design-system/styles-odeditor.global.css";
 import * as Icons from "@wix/wix-ui-icons-common";
 import {
   fetchPlan,
   fetchEditorUrl,
   loadAppPlans,
   fetchStoreProductCount,
+  type DashboardPlanPricing,
 } from "./recently-viewed-actions";
+import { SaleBanner } from "../../../../shared/sale-banner";
 import { OverviewTab } from "./OverviewTab";
 import { PlanUpgradeTab } from "./PlanUpgradeTab";
 import { HowToUseTab } from "./HowToUseTab";
@@ -36,10 +40,18 @@ const DashboardPage: FC = () => {
     number | undefined
   >();
   const [planLoaded, setPlanLoaded] = useState(false);
-  const [planPricing, setPlanPricing] = useState<PlanPricing | null>(null);
+  const [planPricing, setPlanPricing] = useState<DashboardPlanPricing | null>(
+    null,
+  );
   const [productCount, setProductCount] = useState<number | null>(null);
 
   const editorUrl = fetchEditorUrl();
+
+  // Full Dev Center sale banner. Shows only when a sale is live, the merchant is
+  // not already premium (nothing higher to buy), and an upgrade target exists.
+  // During a free trial `isPremium` is already true, so the banner stays hidden.
+  const saleBannerShown =
+    planLoaded && !isPremium && !!upgradeUrl && !!planPricing?.sale;
 
   const loadPlan = useCallback(async () => {
     try {
@@ -139,7 +151,8 @@ const DashboardPage: FC = () => {
                 </Button>
               )}
               <Button
-                skin="inverted"
+                skin="dark"
+                priority="secondary"
                 prefixIcon={<Icons.Edit />}
                 disabled={!editorUrl}
                 onClick={() => editorUrl && window.open(editorUrl, "_blank")}
@@ -151,6 +164,22 @@ const DashboardPage: FC = () => {
         />
         <Page.Content>
           <Box direction="vertical" gap="24px">
+            {saleBannerShown && planPricing?.sale && upgradeUrl && (
+              <div
+                style={{
+                  width: "100%",
+                  maxWidth: "100%",
+                  boxSizing: "border-box",
+                }}
+              >
+                <SaleBanner
+                  sale={planPricing.sale}
+                  currencySymbol={planPricing.currencySymbol}
+                  upgradeUrl={upgradeUrl}
+                />
+              </div>
+            )}
+
             <Tabs
               activeId={activeTab + 1}
               onClick={({ id }) => setActiveTab((id as number) - 1)}
@@ -161,7 +190,7 @@ const DashboardPage: FC = () => {
               ]}
             />
 
-            {planLoaded && freeTrialAvailable && upgradeUrl && (
+            {planLoaded && freeTrialAvailable && upgradeUrl && !saleBannerShown && (
               <FreeTrialBanner
                 onStart={() => window.open(upgradeUrl, "_blank")}
               />

@@ -1,4 +1,5 @@
 import type { FC, ReactNode } from "react";
+import { THEME } from "../../../../../../constants";
 import { styles } from "./styles/TabBar";
 
 export interface TabItem {
@@ -25,7 +26,7 @@ const TabBar: FC<TabBarProps> = ({ tabs, activeTab, onSelect }) => (
             style={{
               ...styles.tab,
               ...(isActive ? styles.tabActive : {}),
-              color: isActive ? "#116DFF" : "#6B7280",
+              color: isActive ? THEME.wixBlue : THEME.tool,
             }}
             onClick={() => onSelect(id)}
           >
@@ -33,7 +34,7 @@ const TabBar: FC<TabBarProps> = ({ tabs, activeTab, onSelect }) => (
             <span
               style={{
                 ...styles.label,
-                color: isActive ? "#116DFF" : "#6B7280",
+                color: isActive ? THEME.wixBlue : THEME.tool,
               }}
             >
               {label}

@@ -2,6 +2,7 @@ import type { FC } from "react";
 import { Text } from "@wix/design-system";
 import * as Icons from "@wix/wix-ui-icons-common";
 import { FREE_RATIOS, type RatioKind } from "../../constants";
+import { THEME } from "../../../../../../constants";
 import { ImageRatioThumb } from "./ImageRatioThumb";
 import {
   styles,
@@ -12,8 +13,8 @@ import {
 
 // Card backgrounds — used as the "contrast" tone so the sun/mountains read
 // against the photo fill (matches the other pickers).
-const CARD_BG = "#EAF1FB";
-const CARD_BG_SELECTED = "#116DFF";
+const CARD_BG = THEME.blueSoft;
+const CARD_BG_SELECTED = THEME.wixBlue;
 
 // Free ratios first (Original, then Portrait); Square & Landscape are premium.
 const OPTIONS: { id: RatioKind; label: string }[] = [
@@ -90,7 +91,7 @@ export const ImageRatioPicker: FC<Props> = ({
                 {locked && (
                   <Icons.PremiumFilled
                     size="12px"
-                    style={{ color: "#9D5CFF" }}
+                    style={{ color: THEME.premium }}
                   />
                 )}
                 <Text

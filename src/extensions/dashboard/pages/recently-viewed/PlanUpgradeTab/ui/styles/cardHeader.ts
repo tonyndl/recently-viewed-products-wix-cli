@@ -12,32 +12,6 @@ export const styles = {
     flexDirection: "column",
     gap: "2px",
   } as CSSProperties,
-  pillToggle: {
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-  } as CSSProperties,
-  segmentedControl: {
-    display: "flex",
-    alignItems: "center",
-    background: "#F3F3F3",
-    borderRadius: "8px",
-    padding: "3px",
-    gap: "2px",
-  } as CSSProperties,
-  pill: {
-    padding: "5px 14px",
-    borderRadius: "6px",
-    cursor: "pointer",
-    userSelect: "none",
-    background: "transparent",
-  } as CSSProperties,
-  pillActive: {
-    padding: "5px 14px",
-    borderRadius: "6px",
-    border: "2px solid #116DFF",
-    background: "#fff",
-    cursor: "pointer",
-    userSelect: "none",
-  } as CSSProperties,
+  /** Calendly's slot: wide enough that both segments read as equals. */
+  toggle: { minWidth: 240 } as CSSProperties,
 };

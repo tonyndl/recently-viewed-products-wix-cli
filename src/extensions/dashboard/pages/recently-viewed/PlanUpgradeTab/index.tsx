@@ -23,15 +23,15 @@ export const PlanUpgradeTab: FC<Props> = ({
   onFreeTrial,
   freeTrialDaysLeft,
 }) => {
-  const [isYearly, setIsYearly] = useState(false);
+  // Opens on Yearly (decision 4); falls back to Monthly when no tier has a
+  // yearly price, and the toggle is hidden in that case.
+  const [yearlySelected, setYearlySelected] = useState(true);
   const plansLoading = planPricing === null;
   const pricingTiers = buildPricingTiers(planPricing);
   const resolvedUpgradeUrl = upgradeUrl ?? "";
   const currency = planPricing?.currency ?? "USD";
   const hasYearlyOption = pricingTiers.some((t) => t.yearlyPrice);
-  const savingsPercent = pricingTiers.find(
-    (t) => t.savingsPercent,
-  )?.savingsPercent;
+  const isYearly = yearlySelected && hasYearlyOption;
   const currentTier = pricingTiers.find((tier) => {
     const isFreeOrBasic = ["free", "basic"].includes(tier.name.toLowerCase());
     return isFreeOrBasic ? !isPremium : isPremium;
@@ -55,8 +55,7 @@ export const PlanUpgradeTab: FC<Props> = ({
             plansLoading={plansLoading}
             hasYearlyOption={hasYearlyOption}
             isYearly={isYearly}
-            savingsPercent={savingsPercent}
-            onSetYearly={setIsYearly}
+            onSetYearly={setYearlySelected}
           />
           <Card.Divider />
           <Card.Content>

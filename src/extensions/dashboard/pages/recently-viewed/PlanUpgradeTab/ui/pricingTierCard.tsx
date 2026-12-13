@@ -45,12 +45,7 @@ const PricingTierCard: FC<Props> = ({
 
       <div style={styles.priceRow}>
         {isFree ? (
-          <>
-            <Text weight="bold">$0</Text>
-            <Text size="small" secondary>
-              forever
-            </Text>
-          </>
+          <Text weight="bold">$0</Text>
         ) : displayPrice ? (
           <>
             <Text weight="bold">{displayPrice}</Text>
@@ -75,7 +70,7 @@ const PricingTierCard: FC<Props> = ({
       </div>
 
       {isCurrentPlan ? (
-        <Button priority="secondary" disabled>
+        <Button skin="dark" priority="secondary" disabled>
           Current Plan
         </Button>
       ) : isFree ? null : (

@@ -10,7 +10,7 @@ export const styles = {
     gap: "16px",
     background: "#FFF8E1",
     border: "1px solid #FFE7A0",
-    borderRadius: "8px",
+    borderRadius: "12px",
     padding: "16px 20px",
   } as CSSProperties,
   left: {

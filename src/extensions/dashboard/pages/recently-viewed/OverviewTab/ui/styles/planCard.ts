@@ -1,7 +1,9 @@
 import type { CSSProperties } from "react";
+import { THEME, GRADIENT, SURFACE_RADIUS } from "../../../../../../../constants";
 
-// Prominent "Your Plan" card: a soft purple panel with the plan status on the
-// left and the Premium benefit checklist on the right.
+// Prominent "Your Plan" card: a soft premium panel with the plan status on the
+// left and the Premium benefit checklist on the right. Premium is the theme's
+// blue now (odeditor), so the crown and checks match the premium buttons.
 export const styles = {
   card: {
     display: "flex",
@@ -10,9 +12,9 @@ export const styles = {
     height: "100%",
     boxSizing: "border-box",
     padding: "24px",
-    borderRadius: "8px",
-    background: "linear-gradient(135deg, #F4EEFF 0%, #FCFAFF 100%)",
-    border: "1px solid #ECE3FF",
+    borderRadius: SURFACE_RADIUS,
+    background: GRADIENT.premiumWash,
+    border: `1px solid ${THEME.premiumBorder}`,
   } as CSSProperties,
   left: {
     display: "flex",
@@ -27,17 +29,17 @@ export const styles = {
     width: "48px",
     height: "48px",
     borderRadius: "50%",
-    background: "linear-gradient(135deg, #B98BFF, #6B46FF)",
-    color: "#fff",
+    background: THEME.premium,
+    color: THEME.surface,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    boxShadow: "0 4px 12px rgba(107,70,255,0.35)",
+    boxShadow: "0 4px 12px rgba(47,93,255,0.35)",
   } as CSSProperties,
   divider: {
     width: "1px",
     alignSelf: "stretch",
-    background: "#E7DBFF",
+    background: THEME.premiumBorder,
   } as CSSProperties,
   benefits: {
     flex: 1,
@@ -56,8 +58,8 @@ export const styles = {
     width: "18px",
     height: "18px",
     borderRadius: "50%",
-    background: "#7C4DFF",
-    color: "#fff",
+    background: THEME.premium,
+    color: THEME.surface,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",

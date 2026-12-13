@@ -1,10 +1,11 @@
 import type { CSSProperties } from "react";
+import { THEME, SURFACE_RADIUS } from "../../../../../../constants";
 
 export const styles = {
   card: {
-    background: "#FFFFFF",
-    border: "1px solid #E5E5E5",
-    borderRadius: "8px",
+    background: THEME.surface,
+    border: `1px solid ${THEME.border}`,
+    borderRadius: SURFACE_RADIUS,
     padding: "20px 24px",
     display: "flex",
     alignItems: "center",
@@ -30,7 +31,7 @@ export const styles = {
     gap: "6px",
   } as CSSProperties,
   circleCheck: {
-    color: "#116DFF",
+    color: THEME.wixBlue,
     fontSize: "14px",
     fontWeight: 700,
     flexShrink: 0,

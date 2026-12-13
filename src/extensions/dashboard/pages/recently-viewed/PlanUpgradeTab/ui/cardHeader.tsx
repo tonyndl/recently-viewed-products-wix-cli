@@ -1,20 +1,24 @@
 import { type FC } from "react";
-import { Text, Badge } from "@wix/design-system";
+import { SegmentedToggle, Text } from "@wix/design-system";
 import { styles } from "./styles/cardHeader";
 
 type Props = {
   plansLoading: boolean;
   hasYearlyOption: boolean;
   isYearly: boolean;
-  savingsPercent: number | undefined;
   onSetYearly: (value: boolean) => void;
 };
 
+/**
+ * The Monthly/Yearly switch is the Calendly app's, exactly: a plain WDS
+ * `SegmentedToggle`, medium, in a 240px slot, with no savings badge beside
+ * "Yearly" (Tony, 2026-10-28). The theme draws it, so it matches every other
+ * toggle on the page.
+ */
 const PricingCardHeader: FC<Props> = ({
   plansLoading,
   hasYearlyOption,
   isYearly,
-  savingsPercent,
   onSetYearly,
 }) => (
   <div style={styles.header}>
@@ -24,37 +28,22 @@ const PricingCardHeader: FC<Props> = ({
         Choose the plan that fits your needs.
       </Text>
     </div>
+
     {!plansLoading && hasYearlyOption && (
-      <div style={styles.pillToggle}>
-        <div style={styles.segmentedControl}>
-          <div
-            style={isYearly ? styles.pill : styles.pillActive}
-            onClick={() => onSetYearly(false)}
-          >
-            <Text size="small" weight={isYearly ? "normal" : "bold"}>
-              Monthly
-            </Text>
-          </div>
-          <div
-            style={{
-              ...styles.pill,
-              ...(isYearly ? styles.pillActive : {}),
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-            }}
-            onClick={() => onSetYearly(true)}
-          >
-            <Text size="small" weight={isYearly ? "bold" : "normal"}>
-              Yearly
-            </Text>
-            {savingsPercent !== undefined && (
-              <Badge skin="success" size="tiny">
-                Save {savingsPercent}%
-              </Badge>
-            )}
-          </div>
-        </div>
+      <div style={styles.toggle}>
+        <SegmentedToggle
+          dataHook="billing-toggle"
+          size="medium"
+          selected={isYearly ? "yearly" : "monthly"}
+          onClick={(_event, value) => onSetYearly(value === "yearly")}
+        >
+          <SegmentedToggle.Button value="monthly">
+            Monthly
+          </SegmentedToggle.Button>
+          <SegmentedToggle.Button value="yearly">
+            Yearly
+          </SegmentedToggle.Button>
+        </SegmentedToggle>
       </div>
     )}
   </div>

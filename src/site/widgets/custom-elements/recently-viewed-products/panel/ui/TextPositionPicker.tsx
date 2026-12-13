@@ -2,6 +2,7 @@ import type { FC } from "react";
 import { Text } from "@wix/design-system";
 import * as Icons from "@wix/wix-ui-icons-common";
 import { FREE_TEXT_POSITIONS, type TextPosition } from "../../constants";
+import { THEME } from "../../../../../../constants";
 import { TextPositionThumb } from "./TextPositionThumb";
 import {
   styles,
@@ -12,8 +13,8 @@ import {
 
 // Card background colors (from the shared LayoutPicker styles) — reused as the
 // "contrast" tone for the on-image text so it reads against the image block.
-const CARD_BG = "#EAF1FB";
-const CARD_BG_SELECTED = "#116DFF";
+const CARD_BG = THEME.blueSoft;
+const CARD_BG_SELECTED = THEME.wixBlue;
 
 // Top is free; Below & On image are premium.
 const OPTIONS: { id: TextPosition; label: string }[] = [
@@ -92,7 +93,7 @@ export const TextPositionPicker: FC<Props> = ({
                 {locked && (
                   <Icons.PremiumFilled
                     size="12px"
-                    style={{ color: "#9D5CFF" }}
+                    style={{ color: THEME.premium }}
                   />
                 )}
                 <Text

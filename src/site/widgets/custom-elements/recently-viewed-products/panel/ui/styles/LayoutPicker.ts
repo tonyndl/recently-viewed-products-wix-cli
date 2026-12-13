@@ -1,9 +1,10 @@
 import type { CSSProperties } from "react";
+import { THEME } from "../../../../../../../constants";
 
 // Shape colors inside the thumbnails: muted blue on a light card, white when
 // the card is selected (matching the native Wix Pro Gallery layout picker).
-export const SHAPE = "#A9C3F0";
-export const SHAPE_SELECTED = "#FFFFFF";
+export const SHAPE = THEME.blueLine;
+export const SHAPE_SELECTED = THEME.surface;
 
 export const styles = {
   grid: {
@@ -24,7 +25,7 @@ export const styles = {
   thumb: {
     width: "100%",
     aspectRatio: "4 / 3",
-    background: "#EAF1FB",
+    background: THEME.blueSoft,
     borderRadius: "8px",
     border: "1px solid transparent",
     display: "flex",
@@ -34,10 +35,10 @@ export const styles = {
   thumbSelected: {
     width: "100%",
     aspectRatio: "4 / 3",
-    background: "#116DFF",
+    background: THEME.wixBlue,
     borderRadius: "8px",
-    border: "1px solid #116DFF",
-    boxShadow: "0 0 0 2px rgba(17, 109, 255, 0.25)",
+    border: `1px solid ${THEME.wixBlue}`,
+    boxShadow: "0 0 0 2px rgba(47, 93, 255, 0.25)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -48,7 +49,7 @@ export const styles = {
     position: "relative",
     width: "100%",
     aspectRatio: "4 / 3",
-    background: "#EAF1FB",
+    background: THEME.blueSoft,
     borderRadius: "8px",
     border: "1px solid transparent",
     display: "flex",
